@@ -1,0 +1,3 @@
+import { z } from "zod";
+export const giftSchema=z.object({guestName:z.string().trim().min(1).max(80),message:z.string().trim().max(3000).optional().default(""),link:z.string().trim().url().max(2000).optional().or(z.literal("")),celebrationToken:z.string().min(40).max(100)});
+export const celebrationSchema=z.object({title:z.string().trim().min(2).max(100),revealAt:z.string().datetime()});
