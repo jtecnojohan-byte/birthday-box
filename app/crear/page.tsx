@@ -1,5 +1,6 @@
 import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import CelebrationForm from "./celebration-form";
 
 export default function CreatePage() {
   return (
@@ -14,7 +15,7 @@ export default function CreatePage() {
         </SignedOut>
         <SignedIn>
           <UserButton />
-          <p>Tu cuenta está lista para configurar una celebración.</p>
+          <CelebrationForm />
           <p><Link href="/cuenta">Administrar mi cuenta</Link></p>
         </SignedIn>
       </section>
