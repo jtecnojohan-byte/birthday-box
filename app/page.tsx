@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Home(){return <main className="wrap"><section className="card"><p>UNA CAJA LLENA DE SORPRESAS</p><h1>Birthday Box</h1><h2>Un regalo, mil emociones.</h2><p>Reúne mensajes, enlaces, fotografías, dibujos y archivos de las personas que más quieres. Todos los regalos se revelan en la fecha especial.</p><p><Link href="/crear">Crear una celebración</Link></p><p className="small">Tus regalos permanecen privados hasta el momento de la revelación.</p></section></main>;}
