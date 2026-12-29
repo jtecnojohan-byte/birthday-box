@@ -13,7 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
   try {
     const sql = sqlClient();
     const rows = await sql`
-      SELECT title, reveal_at AS "revealAt", timezone
+      SELECT id, title, reveal_at AS "revealAt", timezone
       FROM celebrations
       WHERE invitation_token_hash = ${hashToken(token)}
       LIMIT 1
@@ -24,6 +24,7 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
     const isRevealed = new Date(String(celebration.revealAt)).getTime() <= Date.now();
     return NextResponse.json({
       celebration: {
+        id: celebration.id,
         title: celebration.title,
         revealAt: celebration.revealAt,
         timezone: celebration.timezone,
