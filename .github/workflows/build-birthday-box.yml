@@ -1,6 +1,8 @@
 name: Build Birthday Box
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths: ["app/**","lib/**","db/**","package.json","tsconfig.json","middleware.ts",".github/workflows/build-birthday-box.yml"]
@@ -16,7 +18,23 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - name: Validate Clerk configuration
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" ]; then
+            echo "::error::Missing GitHub Actions secret NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+            exit 1
+          fi
+          if [ -z "$CLERK_SECRET_KEY" ]; then
+            echo "::error::Missing GitHub Actions secret CLERK_SECRET_KEY"
+            exit 1
+          fi
       - name: Build Next.js application
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
         run: npm run build
       - name: Create ZIP
         run: zip -r birthday-box-v0.3.zip . -x ".git/*" "node_modules/*" ".next/*" ".env" ".env.local" ".env.production"
