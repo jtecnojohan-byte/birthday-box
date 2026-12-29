@@ -5,6 +5,40 @@ import { giftSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
+function validToken(token: string) {
+  return /^[A-Za-z0-9_-]{40,100}$/.test(token);
+}
+
+export async function GET(request: Request) {
+  const token = new URL(request.url).searchParams.get("token") || "";
+  if (!validToken(token)) return NextResponse.json({ error: "Invitation not found" }, { status: 404 });
+
+  try {
+    const sql = sqlClient();
+    const rows = await sql`
+      SELECT id, reveal_at AS "revealAt"
+      FROM celebrations
+      WHERE invitation_token_hash = ${hashToken(token)}
+      LIMIT 1
+    `;
+    const celebration = rows[0];
+    if (!celebration) return NextResponse.json({ error: "Invitation not found" }, { status: 404 });
+    if (new Date(String(celebration.revealAt)).getTime() > Date.now()) {
+      return NextResponse.json({ error: "The gifts are still sealed" }, { status: 403 });
+    }
+
+    const gifts = await sql`
+      SELECT id, guest_name AS "guestName", message, link, created_at AS "createdAt"
+      FROM gifts
+      WHERE celebration_id = ${celebration.id} AND status = 'approved'
+      ORDER BY created_at ASC
+    `;
+    return NextResponse.json({ gifts }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Could not load gifts" }, { status: 503 });
+  }
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
