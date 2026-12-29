@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-type Celebration = { title: string; revealAt: string; timezone: string; isRevealed: boolean };
-type Gift = { id: string; guestName: string; message: string; link: string | null; createdAt: string };
+type Celebration = { id: string; title: string; revealAt: string; timezone: string; isRevealed: boolean };
 
 export default function GiftBox({ token }: { token: string }) {
   const [celebration, setCelebration] = useState<Celebration | null>(null);
-  const [gifts, setGifts] = useState<Gift[]>([]);
   const [guestName, setGuestName] = useState("");
   const [message, setMessage] = useState("");
   const [link, setLink] = useState("");
@@ -22,11 +20,6 @@ export default function GiftBox({ token }: { token: string }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No encontramos esta invitación.");
       setCelebration(data.celebration);
-      if (data.celebration.isRevealed) {
-        const giftResponse = await fetch(`/api/gifts?token=${encodeURIComponent(token)}`, { cache: "no-store" });
-        const giftData = await giftResponse.json();
-        if (giftResponse.ok) setGifts(giftData.gifts || []);
-      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo cargar la invitación.");
     } finally {
@@ -79,7 +72,7 @@ export default function GiftBox({ token }: { token: string }) {
       <section className="card">
         <p className="small">BIRTHDAY BOX · UN REGALO, MIL EMOCIONES</p>
         <h1>{celebration.title}</h1>
-        <p>{celebration.isRevealed ? "¡Llegó el momento! La caja está abierta." : "Una sorpresa está esperando su momento especial."}</p>
+        <p>{celebration.isRevealed ? "¡Llegó el momento! La caja ya se puede abrir." : "Una sorpresa está esperando su momento especial."}</p>
         <p>Se abrirá: {dateLabel}</p>
         {!celebration.isRevealed ? (
           <>
@@ -100,13 +93,8 @@ export default function GiftBox({ token }: { token: string }) {
         ) : (
           <>
             <h2>¡La caja está abierta! 🎉</h2>
-            {gifts.length === 0 ? <p>Los regalos aprobados aparecerán aquí. ¡Gracias por ser parte de esta celebración!</p> : gifts.map(gift => (
-              <article key={gift.id} className="card" style={{ marginTop: 16 }}>
-                <h2>Un regalo de {gift.guestName}</h2>
-                {gift.message && <p>{gift.message}</p>}
-                {gift.link && <p><a href={gift.link} target="_blank" rel="noopener noreferrer">Abrir regalo</a></p>}
-              </article>
-            ))}
+            <p>El contenido está protegido y solo el cumpleañero puede verlo con su cuenta y el correo verificado registrado para esta celebración.</p>
+            <a href={`/regalos/${celebration.id}`}>Ir a mi caja de regalos</a>
           </>
         )}
         {error && <p role="alert">{error}</p>}
