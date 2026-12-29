@@ -16,6 +16,7 @@ export default function CreatePage() {
         <SignedIn>
           <UserButton />
           <CelebrationForm />
+          <p><Link href="/panel">Abrir panel del organizador →</Link></p>
           <p><Link href="/cuenta">Administrar mi cuenta</Link></p>
         </SignedIn>
       </section>
