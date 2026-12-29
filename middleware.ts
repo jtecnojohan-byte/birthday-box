@@ -1,6 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-const isPrivateRoute = createRouteMatcher(["/crear(.*)", "/cuenta(.*)", "/panel(.*)"]);
+const isPrivateRoute = createRouteMatcher(["/crear(.*)", "/cuenta(.*)", "/panel(.*)", "/regalos(.*)"]);
 
 export default clerkMiddleware(async (auth, request) => {
   if (isPrivateRoute(request)) {
