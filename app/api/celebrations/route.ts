@@ -59,8 +59,13 @@ export async function POST(request: Request) {
   try {
     const sql = sqlClient();
     const rows = await sql`
-      INSERT INTO celebrations (owner_clerk_id, title, reveal_at, timezone, invitation_token_hash)
-      VALUES (${userId}, ${parsed.data.title}, ${parsed.data.revealAt}, ${parsed.data.timezone}, ${hashToken(token)})
+      INSERT INTO celebrations (
+        owner_clerk_id, title, recipient_email, reveal_at, timezone, invitation_token_hash
+      )
+      VALUES (
+        ${userId}, ${parsed.data.title}, ${parsed.data.recipientEmail.trim().toLowerCase()},
+        ${parsed.data.revealAt}, ${parsed.data.timezone}, ${hashToken(token)}
+      )
       RETURNING id, title, reveal_at AS "revealAt", timezone, created_at AS "createdAt"
     `;
     const celebration = rows[0];
