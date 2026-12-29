@@ -14,6 +14,7 @@ export const giftSchema = z.object({
 
 export const celebrationSchema = z.object({
   title: z.string().trim().min(2).max(100),
+  recipientEmail: z.string().trim().email().max(254),
   revealAt: z.string().datetime({ offset: true }),
   timezone: z.string().trim().min(1).max(100),
 });
