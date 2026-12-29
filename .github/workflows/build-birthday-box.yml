@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**","lib/**","db/**","package.json","tsconfig.json","proxy.ts",".github/workflows/build-birthday-box.yml"]
+    paths: ["app/**","lib/**","db/**","package.json","tsconfig.json","middleware.ts",".github/workflows/build-birthday-box.yml"]
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: npm run typecheck
       - name: Create ZIP
