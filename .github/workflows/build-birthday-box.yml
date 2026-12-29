@@ -1,0 +1,26 @@
+name: Build Birthday Box
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**","lib/**","db/**","package.json","tsconfig.json","proxy.ts",".github/workflows/build-birthday-box.yml"]
+permissions:
+  contents: read
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run typecheck
+      - name: Create ZIP
+        run: zip -r birthday-box-v0.3.zip . -x ".git/*" "node_modules/*" ".next/*" ".env" ".env.*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birthday-box-v0.3
+          path: birthday-box-v0.3.zip
+          retention-days: 14
