@@ -40,6 +40,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid celebration data", details: parsed.error.flatten() }, { status: 400 });
   }
 
+  let timezoneIsValid = true;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: parsed.data.timezone });
+  } catch {
+    timezoneIsValid = false;
+  }
+  if (!timezoneIsValid) {
+    return NextResponse.json({ error: "Invalid timezone" }, { status: 400 });
+  }
+
   const revealTime = new Date(parsed.data.revealAt).getTime();
   if (!Number.isFinite(revealTime) || revealTime <= Date.now()) {
     return NextResponse.json({ error: "Reveal date must be in the future" }, { status: 400 });
@@ -50,7 +60,7 @@ export async function POST(request: Request) {
     const sql = sqlClient();
     const rows = await sql`
       INSERT INTO celebrations (owner_clerk_id, title, reveal_at, timezone, invitation_token_hash)
-      VALUES (${userId}, ${parsed.data.title}, ${parsed.data.revealAt}, 'America/Bogota', ${hashToken(token)})
+      VALUES (${userId}, ${parsed.data.title}, ${parsed.data.revealAt}, ${parsed.data.timezone}, ${hashToken(token)})
       RETURNING id, title, reveal_at AS "revealAt", timezone, created_at AS "createdAt"
     `;
     const celebration = rows[0];
