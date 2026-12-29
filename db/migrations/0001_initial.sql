@@ -1,0 +1,6 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS celebrations(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),owner_clerk_id TEXT NOT NULL,title VARCHAR(100) NOT NULL,reveal_at TIMESTAMPTZ NOT NULL,timezone TEXT NOT NULL DEFAULT 'America/Bogota',invitation_token_hash CHAR(64) NOT NULL UNIQUE,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS gifts(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),celebration_id UUID NOT NULL REFERENCES celebrations(id) ON DELETE CASCADE,guest_name VARCHAR(80) NOT NULL,message TEXT NOT NULL DEFAULT '',link TEXT,status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS gift_files(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),gift_id UUID NOT NULL REFERENCES gifts(id) ON DELETE CASCADE,object_key TEXT NOT NULL UNIQUE,original_name TEXT NOT NULL,content_type TEXT NOT NULL,size_bytes BIGINT NOT NULL CHECK(size_bytes>0),created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS gifts_celebration_created_idx ON gifts(celebration_id,created_at);
+CREATE INDEX IF NOT EXISTS celebrations_owner_idx ON celebrations(owner_clerk_id);
