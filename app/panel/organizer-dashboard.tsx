@@ -4,19 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Celebration = { id: string; title: string; revealAt: string; timezone: string; createdAt: string };
 type Gift = { id: string; celebrationId: string; displayTitle: string; guestName: string; status: "pending" | "approved" | "rejected"; createdAt: string };
-type Stats = { total: number; pending: number; approved: number; rejected: number };
-
-const emptyStats: Stats = { total: 0, pending: 0, approved: 0, rejected: 0 };
-
 export default function OrganizerDashboard() {
   const [celebrations, setCelebrations] = useState<Celebration[]>([]);
   const [gifts, setGifts] = useState<Gift[]>([]);
-  const [stats, setStats] = useState<Stats>(emptyStats);
   const [selectedId, setSelectedId] = useState("");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState("");
   const [draftTitle, setDraftTitle] = useState("");
+  const [draftGuestName, setDraftGuestName] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
@@ -30,7 +26,6 @@ export default function OrganizerDashboard() {
       if (!response.ok) throw new Error(data.error || "No se pudo cargar el panel.");
       setCelebrations(data.celebrations || []);
       setGifts(data.gifts || []);
-      setStats(data.stats || emptyStats);
       setSelectedId(current => current || data.celebrations?.[0]?.id || "");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Error inesperado.");
@@ -48,8 +43,15 @@ export default function OrganizerDashboard() {
     const matchesSearch = (gift.displayTitle + " " + gift.guestName).toLowerCase().includes(search.toLowerCase());
     return matchesCelebration && matchesFilter && matchesSearch;
   }), [gifts, selectedId, filter, search]);
+  const selectedGifts = useMemo(() => gifts.filter(gift => !selectedId || gift.celebrationId === selectedId), [gifts, selectedId]);
+  const selectedStats = useMemo(() => ({
+    total: selectedGifts.length,
+    pending: selectedGifts.filter(gift => gift.status === "pending").length,
+    approved: selectedGifts.filter(gift => gift.status === "approved").length,
+    rejected: selectedGifts.filter(gift => gift.status === "rejected").length,
+  }), [selectedGifts]);
 
-  async function updateGift(giftId: string, changes: { displayTitle?: string; status?: Gift["status"] }) {
+  async function updateGift(giftId: string, changes: { displayTitle?: string; guestName?: string; status?: Gift["status"] }) {
     setBusyId(giftId);
     setError("");
     setNotice("");
@@ -101,10 +103,10 @@ export default function OrganizerDashboard() {
   return (
     <div style={{ marginTop: 24 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(125px,1fr))", gap: 10 }}>
-        {metric("Regalos recibidos", stats.total)}
-        {metric("Pendientes", stats.pending)}
-        {metric("Aprobados", stats.approved)}
-        {metric("Rechazados", stats.rejected)}
+        {metric("Regalos recibidos", selectedStats.total)}
+        {metric("Pendientes", selectedStats.pending)}
+        {metric("Aprobados", selectedStats.approved)}
+        {metric("Rechazados", selectedStats.rejected)}
       </div>
 
       <div style={{ marginTop: 28, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
@@ -143,14 +145,16 @@ export default function OrganizerDashboard() {
                       <>
                         <label htmlFor={`title-${gift.id}`}>Título visible del regalo</label>
                         <input id={`title-${gift.id}`} value={draftTitle} maxLength={100} onChange={event => setDraftTitle(event.target.value)} />
-                        <button disabled={busyId === gift.id || !draftTitle.trim()} onClick={() => void updateGift(gift.id, { displayTitle: draftTitle.trim() })}>Guardar título</button>
+                        <label htmlFor={`guest-${gift.id}`}>Nombre visible del remitente</label>
+                        <input id={`guest-${gift.id}`} value={draftGuestName} maxLength={80} onChange={event => setDraftGuestName(event.target.value)} />
+                        <button disabled={busyId === gift.id || !draftTitle.trim() || !draftGuestName.trim()} onClick={() => void updateGift(gift.id, { displayTitle: draftTitle.trim(), guestName: draftGuestName.trim() })}>Guardar cambios</button>
                         <button style={{ marginLeft: 8, background: "#53647b", color: "white" }} onClick={() => setEditingId("")}>Cancelar</button>
                       </>
                     ) : (
                       <>
                         <h3 style={{ color: "#e8bd68", margin: "0 0 6px" }}>{gift.displayTitle}</h3>
                         <p style={{ margin: 0 }}>De: {gift.guestName} · {new Date(gift.createdAt).toLocaleString()}</p>
-                        <button style={{ marginTop: 12 }} onClick={() => { setEditingId(gift.id); setDraftTitle(gift.displayTitle); }}>Editar título</button>
+                        <button style={{ marginTop: 12 }} onClick={() => { setEditingId(gift.id); setDraftTitle(gift.displayTitle); setDraftGuestName(gift.guestName); }}>Editar datos visibles</button>
                       </>
                     )}
                   </div>

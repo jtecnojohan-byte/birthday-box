@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 
 const updateSchema = z.object({
   displayTitle: z.string().trim().min(1).max(100).optional(),
+  guestName: z.string().trim().min(1).max(80).optional(),
   status: z.enum(["pending", "approved", "rejected"]).optional(),
 }).refine(value => Object.keys(value).length > 0);
 
@@ -35,6 +36,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ giftI
     const rows = await sql`
       UPDATE gifts AS g
       SET display_title = COALESCE(${parsed.data.displayTitle ?? null}, g.display_title),
+          guest_name = COALESCE(${parsed.data.guestName ?? null}, g.guest_name),
           status = COALESCE(${parsed.data.status ?? null}, g.status)
       FROM celebrations AS c
       WHERE g.id = ${giftId}::uuid
